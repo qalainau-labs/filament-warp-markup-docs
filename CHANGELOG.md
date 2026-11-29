@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.8.7] - 2026-11-30
+
+### Fixed
+
+- With Filament 5.12.1, when someone else deleted a finding, a drawing or a page while you had its window open (edit, delete, new revision, new finding, change or share the chosen findings), pressing the button closed the window without telling you anything. It now says "This item no longer exists. Someone else may have deleted it." again, closes the window and reloads the drawing.
+- With Filament 5.12.1, when the workspace sits on a resource page whose model is the finding model and the resource has create or edit pages, adding or editing a finding did nothing (Filament gave the action the page's URL and no longer opens a window for it). These windows always open now.
+
 ## [1.8.6] - 2026-11-28
 
 ### Fixed
