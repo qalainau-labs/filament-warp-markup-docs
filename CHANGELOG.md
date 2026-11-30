@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.8.8] - 2026-11-30
+
+### Fixed
+
+- **White text on the main buttons was hard to read with a light panel colour.** "Copy" (share link), "Open it" (newer revision), "Open the printable report" and "Change these N findings" had a `primary-600` background (`primary-500` on hover), 2.9:1 or less against the white text with Amber, Yellow, Lime or Green. The background is now `primary-700` (`primary-800` on hover), at least 4.5:1; in dark mode it is `primary-400` with dark text.
+
 ## [1.8.7] - 2026-11-30
 
 ### Fixed
