@@ -1587,6 +1587,25 @@ The result is a PDF. Use **Set the scale** in the workspace to calibrate measure
 | `height(string)` | fills the window below it (at least 640px on a wide screen, 85% of a phone screen) | Height of the workspace |
 | `poll(int $seconds)` | `20` | How often to look for other people's changes |
 
+## Content Security Policy (CSP nonce)
+
+If your app sends a Content Security Policy without `'unsafe-inline'` in `script-src` and gives each response a nonce with Laravel's `Vite::useCspNonce()` (in a middleware, before the page is rendered), the plugin's inline scripts carry that nonce, so nothing is blocked. This covers the scripts of the share-link page and the report page. The report page's print button is wired with `addEventListener` instead of an inline `onclick`, which a nonce cannot allow. Livewire and Filament add the same nonce to their own scripts. Without a nonce, everything works as before.
+
+```php
+use Illuminate\Support\Facades\Vite;
+
+// In a middleware, before $next($request):
+Vite::useCspNonce();
+
+$response = $next($request);
+$response->headers->set(
+    'Content-Security-Policy',
+    "script-src 'self' 'nonce-".Vite::cspNonce()."' 'unsafe-eval'",
+);
+```
+
+Keep `'unsafe-eval'`: the Alpine.js bundled with Livewire evaluates `x-data` and `x-on` expressions with `new Function`.
+
 ## Translations
 
 The interface comes in English, Japanese, German, French, Spanish, Italian, Brazilian Portuguese, Korean and Chinese (simplified and traditional), and follows the app's locale. To change a text, publish the translations with `php artisan vendor:publish --tag=filament-warp-markup-translations` and edit `lang/vendor/filament-warp-markup/<locale>/markup.php`.

@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-01
+
+### Added
+
+- CSP nonce support: when the app gives responses a nonce with `Vite::useCspNonce()` (a Content Security Policy without `'unsafe-inline'`), the plugin adds it to the small inline script it adds to panel pages and the share-link and report pages' scripts; the report page's print button uses `addEventListener` instead of an inline `onclick`. Without a nonce everything works as before.
+
 ## [1.8.9] - 2026-12-01
 
 ### Fixed
