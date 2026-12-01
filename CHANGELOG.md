@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.8.9] - 2026-12-01
+
+### Fixed
+
+- **Share links returned a server error when findings belong to a Warp SaaS tenant.** The public share page (`warp-markup/share/{token}`) and its comment form read the findings outside any Filament panel, so a finding model using Warp SaaS's `BelongsToTenant` threw `TenantNotSet`. When Warp SaaS is installed, the page now reads and saves inside the tenant the link was created in (`WarpSaas::actingAs()`), and leaves the tenant unset again afterwards. Links without a tenant and apps without Warp SaaS work as before. The printable report link was not affected.
+
 ## [1.8.8] - 2026-11-30
 
 ### Fixed
