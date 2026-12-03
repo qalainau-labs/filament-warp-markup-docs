@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-03
+
+### Added
+
+- When Warp Audit is installed, saving shapes is recorded as one named operation (`warp-markup.save`) instead of many separate changes.
+
 ## [1.9.0] - 2026-12-01
 
 ### Added
