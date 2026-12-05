@@ -25,6 +25,7 @@ Open a floor plan, drop a pin on a crack, attach a photo, mark it fixed, upload 
 - [Links between drawings](#links-between-drawings)
 - [Measuring](#measuring)
 - [Quantities](#quantities)
+- [Markups list](#markups-list)
 - [Stamps](#stamps)
 - [Common issues (finding templates)](#common-issues-finding-templates)
 - [Pin symbols (a pin list)](#pin-symbols-a-pin-list)
@@ -432,6 +433,30 @@ $result = app(DrawingSets::class)->import($markup, $files, carry: Revisions::CAR
 // ['created' => 12, 'revised' => 30, 'failed' => [['file' => 'notes.docx', 'error' => '…']]]
 ```
 
+### Importing markups from a PDF
+
+Import comments, highlights and drawings made in Acrobat, Bluebeam or Preview as editable Warp Markup shapes. The original PDF file stays unchanged.
+
+```php
+Markup::make($this)->importPdfAnnotations()
+```
+
+Run `php artisan migrate` to add `annotations_imported_at` to revisions. The feature stays hidden until the column exists. The option accepts a boolean or closure and requires markup editing permission.
+
+| PDF annotation | Warp Markup shape |
+| --- | --- |
+| Square / Circle | Rectangle / ellipse |
+| Line (including arrow endings) | Line / arrow |
+| PolyLine / Polygon | Polyline / closed polyline |
+| Ink | Pen stroke (one shape per stroke) |
+| Highlight / Underline / StrikeOut / Squiggly | Text highlight / underline / strikeout / underline |
+| FreeText / Text (sticky note) | Text, or callout when line data is available |
+| Stamp | Text stamp, or rectangle when no label exists |
+
+After the PDF pages are registered on first opening, a dialog shows the number and kinds of importable markups. Choose **Import** or **Don't import**. You can also use **Import markups from the PDF** below the **Pages** tab later. Scanning covers at most 200 pages.
+
+Imported revisions hide the original PDF annotations in the background and omit supported source annotations and their popups when exporting. Stable shape keys prevent duplicates when an interrupted import is retried. Authors and replies are not imported. Links, widgets, popups, attachments, redactions and other unsupported types are skipped. Invalid coordinates and empty comments are skipped; text is limited to 2,000 characters, each pen stroke to 5,000 points, and each text markup to 500 rectangles.
+
 ## Searching the text of a drawing
 
 On a PDF revision, the **Pages** tab has a search box. It searches the text of every page (room names, product codes, grid lines, notes), lists each match with its page, and outlines the matches on the drawing in yellow; pressing a match opens its page and zooms to it. The search runs in the browser with pdf.js, so nothing is indexed on the server. Scanned drawings have no text to search — the box says so when nothing is found.
@@ -448,11 +473,13 @@ On a PDF revision, the **Pages** tab has a search box. It searches the text of e
 | `text_highlight` | Translucent highlight over selected PDF text (opt in) |
 | `strikeout` | Line through selected PDF text (opt in) |
 | `underline` | Line below selected PDF text (opt in) |
+| `redact` | Solid black rectangle; opt in with `tools([...Shapes::TOOLS, 'redact'])` |
 | `callout` | Arrow from an anchor point to a bordered text box; opt in with `tools([...])` |
 | `text`, `stamp` | Text with a white halo; stamps, see [Stamps](#stamps) |
 | `link` | A box that opens another drawing or page, see [Links between drawings](#links-between-drawings) |
 | `zone` | A named area (a room, a zone of a floor), see [Areas](#areas-rooms) |
 | `count` | A count mark, see [Quantities](#quantities) |
+| `angle` | Opt in with `tools([...Shapes::TOOLS, 'angle'])`: click an end, the corner, then the other end to finish automatically. Works without scale; excluded from quantities. |
 | `dimension`, `area` | Length and area in real units, see [Measuring](#measuring) |
 
 Choose the tools a page offers (selection and moving are always there):
@@ -544,7 +571,42 @@ Drawings point at each other: “see detail 5 on A-501”, “stair continues on
 
 ## Measuring
 
+### Snapping to the drawing
+
+Opt in to place measurements and lines precisely on vector PDF geometry:
+
+```php
+Markup::make()->snapToDrawing()
+```
+
+Dimension, area, line, polyline, arrow, calibrate, angle, zone and count tools snap within 10 screen pixels. A small rose square marks an end or corner, a triangle a midpoint, and a cross a crossing. Hold **Alt (Option)** to place freely. Snapping takes priority over Shift's 15-degree constraint. The magnet button in the tool bar turns snapping on or off and remembers the choice in this browser, like hidden layers. Touch placement also snaps.
+
+Only vector PDFs provide snap points; scans and photos do not. Pages with more than 50,000 straight lines omit crossings. The first visit to a page can take a little time to collect its points; you can keep drawing while it loads.
+
+
 Lengths and areas are shown in real units once a page has a scale. Choose **Set the scale** (the ruler tool, or *Pages → Set the scale*), drag along something whose real length you know — a dimension line, a door — and enter that length and its unit (mm, cm, m, in, ft). Every page has its own scale; it is carried to a new revision when the page size did not change.
+
+### Angles
+
+Measure the angle between two walls or roof edges with the opt-in `angle` tool:
+
+```php
+use Qalainau\FilamentWarpMarkup\Support\Shapes;
+
+$markup->tools([...Shapes::TOOLS, 'angle']);
+```
+
+Click one end, the corner (vertex), then the other end. The third click finishes automatically. Hold Shift to snap the next arm to 15° steps; Esc cancels. Angles show 0–180° without a page scale and do not appear in quantities.
+
+### Perimeter
+
+For estimates of wall lengths, skirting boards and fences, enable perimeter measurements:
+
+```php
+->measure(perimeter: true)
+```
+
+The `perimeter` argument accepts a boolean or a closure and defaults to `false`. With a page scale, area measurements show their area and perimeter (“12.5 m² · perimeter 14.2 m”), and named zones show their perimeter next to the name (“Kitchen · perimeter 15.7 m”). The Quantities tab and the CSV gain a perimeter total per color for area measurements and a perimeter row for each zone (“Kitchen · perimeter”). Lengths use the page's unit (including mm or cm), never square units or the area table's conversion to m². Without a scale no perimeter is shown. Omitting `measure()` keeps the existing labels and quantity rows.
 
 ## Quantities
 
@@ -556,6 +618,24 @@ With the **Count** tool, type what you are counting (“Socket”, “Fire extin
 - the area of every named area.
 
 Lengths and areas need the page's scale; areas of pages in mm or cm are shown in m². **Quantities of all pages as CSV** (also in **Export**) writes every page into one file for Excel.
+
+## Markups list
+
+Opt in to a list of everything drawn across all pages of the current revision, except finding pins and shapes attached to findings:
+
+```php
+->markupList()
+// Or enable it for selected people:
+->markupList(fn () => auth()->user()->isManager())
+```
+
+The **Markups** tab filters by type, color, page and author, and sorts by page, type, author or creation date. Press a row to open its page, reveal its layer and select and center the shape.
+
+People who can edit may select several markups and delete them together after confirmation. Deletion cannot be undone. Finding pins and shapes attached to findings are protected. View-only users can browse the list and export CSV, but cannot delete markups.
+
+**Export as CSV** writes the filtered rows in the displayed order, with these columns: Page, Type, Color, Layer, Text, Author, Created, Changed.
+
+The list shows up to 5,000 markups. Authors come from the recorded creator; old shapes without a creator record have an empty author. Text is limited to 120 characters.
 
 ## Stamps
 
@@ -827,6 +907,46 @@ composer require spatie/browsershot
 If Chrome fails, the person gets a link to the printable page instead of an error. For Japanese, Chinese or Korean text in server PDFs, install a CJK font on the server (for example `apt install fonts-noto-cjk`). `MarkupImage` (pictures with the marks drawn in) finds and uses the same font, so one install covers both.
 
 The report page is opened through a signed link that expires after an hour; its contents are prepared with the permissions of the person who asked for it.
+
+### Editable PDF annotations
+
+Opt in to export markups as PDF comments that recipients can move, delete, edit and reply to in Acrobat, Bluebeam or macOS Preview. The existing flattened **Marked-up PDF** export remains available. The additional export is available for PDF revisions only.
+
+```php
+Markup::make('drawing')->pdfAnnotations()
+```
+
+| Markup | PDF annotation |
+| --- | --- |
+| Rectangle, cloud | Square (cloud border effect for clouds) |
+| Ellipse, count | Circle |
+| Line, arrow, dimension | Line (arrow or dimension endings) |
+| Polyline, angle | PolyLine |
+| Area, zone | Polygon |
+| Freehand ink | Ink |
+| Highlight, selected text highlight | Highlight |
+| Underline, strikeout | Underline, StrikeOut |
+| Text, callout | FreeText |
+| Text stamp | Stamp |
+| Finding pin | Text sticky note, including finding number, title and status |
+| Drawing link | Dashed Square with the destination name |
+| Image stamp, unsupported shapes | Flattened image overlay |
+
+Text, callout, stamp and pin appearances use images; their text is also stored in the annotation contents so it can be read in the comments list. Links to other drawings become rectangles. Image stamps remain flattened overlays. A page containing redaction is rasterized in full and has no editable annotations, preserving the removal of underlying text. Edits made in the exported PDF do not return to Warp Markup. Hidden shapes and layers are excluded, except redactions, which always apply.
+
+### Redaction
+
+Black out personal details, amounts or names before sending a drawing or contract outside your organization:
+
+```php
+use Qalainau\FilamentWarpMarkup\Support\Shapes;
+
+$markup->tools([...Shapes::TOOLS, 'redact']);
+```
+
+Drag a rectangle over what you want to hide. Redactions are always solid black. In the exported marked-up PDF, each page containing a redaction becomes a picture with all its markups baked in. Text on that entire page can no longer be searched, selected or copied. Pages without redactions keep the usual PDF content and markup overlay.
+
+**The original PDF file is unchanged. The workspace, shared links and report pages only draw black boxes over the original PDF, so send the exported PDF when sharing redacted content outside your organization.** Picture pages can make the file larger. When any page has a redaction, bookmarks, document information (Title, Author, Subject, Keywords, Creator and Producer) and forms from the original document are omitted from the export.
 
 ## Summary
 
@@ -1103,8 +1223,8 @@ class Drawings extends MarkupPage
 ```
 
 - **`canAccess()` false:** the page is left out of the navigation, its URL answers 403, and Filament checks it again on every Livewire request, so a page that was already open stops working too.
-- **`canWrite()` false (view only):** the page opens, but these are hidden and refused (403 when called directly): drawing and saving shapes, renaming a sheet and setting its scale, creating, editing, deleting and bulk-editing findings, changing a status, comments and photo markup, sign-off (the past sign-offs stay visible), uploading, renaming and deleting drawings and revisions, the pin list, share links (creating, listing and revoking), starting, recording, completing and deleting checklist inspections, and the AI suggestions.
-- **Still allowed when view only:** opening drawings, revisions and pages, the findings list and details, the summary, the findings report (PDF or print page), CSV and BCF export, the inspection CSV, the list of sign-offs, and the share-link page itself for the people it was sent to.
+- **`canWrite()` false (view only):** the page opens, but these are hidden and refused (403 when called directly): drawing and saving shapes, bulk-deleting markups, renaming a sheet and setting its scale, creating, editing, deleting and bulk-editing findings, changing a status, comments and photo markup, sign-off (the past sign-offs stay visible), uploading, renaming and deleting drawings and revisions, the pin list, share links (creating, listing and revoking), starting, recording, completing and deleting checklist inspections, and the AI suggestions.
+- **Still allowed when view only:** opening drawings, revisions and pages, the findings list and details, the markups list and its CSV export, the summary, the findings report (PDF or print page), CSV and BCF export, the inspection CSV, the list of sign-offs, and the share-link page itself for the people it was sent to.
 - **It only narrows.** `canWrite()` is combined with `canEdit()`, `canManageDrawings()`, `comments()`, `canManagePinTypes()` and your policy with "and": returning `true` never lets someone do what those rules refuse.
 - Return `false` for people who are not signed in, as the example does.
 - A page that uses the `InteractsWithMarkup` trait directly (for example a resource page) keeps its own rules; add `use Qalainau\FilamentWarpMarkup\Access\ChecksPageAccess;` to it and override `canWrite()` the same way to make it view only.
@@ -1547,6 +1667,10 @@ The result is a PDF. Use **Set the scale** in the workspace to calibrate measure
 
 | Method | Default | |
 | --- | --- | --- |
+| `snapToDrawing(bool\|Closure $condition = true)` | Off | Snap to vector PDF ends, corners, midpoints and crossings |
+| `importPdfAnnotations(bool\|Closure $condition = true)` | Off | Import existing PDF annotations as editable shapes (requires migration) |
+| `pdfAnnotations(bool\|Closure $condition = true)` | Off | Add an editable PDF annotations export for PDF revisions |
+| `markupList(bool\|Closure $condition = true)` | Off | Opt in to the revision-wide markups list, filters, bulk deletion and CSV export |
 | `findings(string $model, ?Closure $query)` | — | The findings model (uses `HasMarkup`) and an optional query |
 | `findingSchema(array\|Closure)` | `[]` | Form for creating and editing findings |
 | `findingTitle(string\|Closure)` | `'title'` | Title of a finding |
@@ -1558,7 +1682,8 @@ The result is a PDF. Use **Set the scale** in the workspace to calibrate measure
 | `for(Model\|Closure)` | — | Drawings of one record |
 | `drawings(Builder\|Closure)` | all | Which drawings can be opened |
 | `initialDrawing(int\|Closure)` / `focusFinding(...)` | first | What opens first |
-| `tools(array)` | `Shapes::TOOLS` | Available tools (`callout`, `text_highlight`, `strikeout` and `underline` require explicit opt in) |
+| `measure(perimeter: bool\|Closure)` | `false` | Show and total perimeters for areas and zones; requires a page scale |
+| `tools(array)` | `Shapes::TOOLS` | Available tools (`redact`, `angle`, `callout`, `text_highlight`, `strikeout` and `underline` require explicit opt in) |
 | `toolPresets(bool\|array\|Closure, personal: bool\|Closure)` | false | Shared and personal tool settings; migrate for personal saving |
 | `stamps(array)` | APPROVED, REJECTED, … | Stamps: text (with `{date}`, `{user}`) or images |
 | `zones(?string $attribute)` | — | Attribute that gets the name of the area a new finding is placed in |
@@ -1624,6 +1749,20 @@ The interface is in ten languages (see [Translations](#translations)). PDF rende
 
 Before each release, the full test suite runs on PHP 8.3, 8.4 and 8.5 × Laravel 12 and 13 × SQLite, MySQL, MariaDB and PostgreSQL, with each database at its newest and its oldest supported version: 42 combinations in all. A version is released only when every combination passes.
 [See the results for each release](https://github.com/qalainau-labs/filament-warp-markup-docs/tree/main/test-runs).
+
+## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
 
 ## Support
 

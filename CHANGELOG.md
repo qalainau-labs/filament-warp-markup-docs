@@ -4,6 +4,21 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-05
+
+### Added
+
+- Opt-in `snapToDrawing()` snaps drawing and measurement tools to vector PDF ends, corners, midpoints and crossings, with a magnet toggle and Alt override.
+- Opt-in `importPdfAnnotations()` imports existing PDF markups as editable shapes; requires `php artisan migrate`.
+- Opt-in `pdfAnnotations()` exports editable PDF comments with appearances, preserving the existing flattened export and redaction protection.
+- Opt-in `redact` tool blacks out rectangles and exports affected PDF pages as pictures in a new document, removing their underlying text and original document metadata and forms.
+- Opt-in `markupList()` lists non-finding markups across revision pages, with filters, sorting, navigation, bulk deletion and CSV export.
+- Opt-in `angle` tool: measure an angle with three clicks, with no page scale required.
+- Opt-in `measure(perimeter: true)` adds area and zone perimeters to labels, quantities and CSV exports.
+- Grouped writes expose a hidden `warp_change` Laravel Context with a source and shared operation UUID for other audit packages (owen-it, spatie), without adding a dependency or changing default output.
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Smooth scrolling stops when the device asks for reduced motion, and focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
+
 ## [1.10.0] - 2026-12-03
 
 ### Added
