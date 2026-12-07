@@ -1075,6 +1075,42 @@ protected function casts(): array
 
 Shapes are checked on the server before they are saved; unknown types and broken coordinates are dropped. The image can be PNG, JPEG, WebP or SVG.
 
+### Drawing on a page of a PDF
+
+An inspection checklist, a floor plan or a delivery note often arrives as a PDF. `pdf()` lets people mark places on its pages right in the form, without making a drawing record first. Use it on `MarkupField` to draw, and on `MarkupEntry` to show the marks read-only:
+
+```php
+use Qalainau\FilamentWarpMarkup\Forms\MarkupField;
+use Qalainau\FilamentWarpMarkup\Infolists\MarkupEntry;
+
+MarkupField::make('pdf_marks')
+    ->pdf(asset('samples/inspection.pdf'))
+    ->tools(['rect', 'pin']);
+
+MarkupEntry::make('pdf_marks')
+    ->pdf(fn (Inspection $record): string => $record->checklistUrl());
+```
+
+| Argument | What it does |
+| --- | --- |
+| `url` | The PDF to draw on: a string, a closure (it receives the usual Filament arguments such as `$record` and `$get`), or `null` to fall back to `image()`. |
+
+When the PDF has more than one page, **Previous page** and **Next page** buttons appear above it with "2 / 5". Each page keeps its own shapes; switching pages does not lose what was drawn. A one-page PDF shows no page buttons.
+
+The value is one JSON array with the marks of all pages. Each shape has two extra keys:
+
+- `page`: the page number, starting at 1.
+- `sheet`: the page size `[width, height]` in PDF points (rounded to two decimals).
+
+Coordinates are in PDF points from the top-left corner of the page. To get fractions of the page, divide by the size: `x / sheet[0]`, `y / sheet[1]`. The server drops shapes with a missing or broken `page` or `sheet` before saving. Fields that draw on an image are unchanged and get no `page` or `sheet`.
+
+Notes:
+
+- If both are set, `imageFrom()` wins over `pdf()`, and `pdf()` wins over `image()`.
+- The PDF is drawn in the browser with pdf.js, so the URL must be on the same site or served with CORS. If it cannot be loaded, the field says *The PDF could not be opened.* and the saved value is kept.
+- `MarkupImage::render()` (the server-side picture for exports) works with images only, not PDFs.
+- Other Warp plugins use this field when it is there: Warp Documents uses it to pin a review comment to a rectangle in a PDF.
+
 ### Drawing on a photo of the same form
 
 A site photo with an arrow at the crack: let people draw on the picture they have just uploaded, without saving first. `imageFrom()` names a `FileUpload` of the same form, and the field draws on its first image:
@@ -1760,7 +1796,7 @@ If something does not work after installing or updating, run:
 php artisan warp:doctor
 ```
 
-It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. If the Warp tables live on a database connection other than the default one, add `--database=<connection>` to check the migrations and tenant rows there. `php artisan about` also shows a short "Warp" section (versions and assets).
 
 When you contact support, please paste the output.
 
