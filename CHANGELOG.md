@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-11
+
+### Fixed
+
+- In the summary, switching between one drawing and all drawings no longer pushes the names of rows without a color (assignees, areas, categories) a line lower than their numbers. An invisible color dot came back on those rows after the switch.
+
 ## [1.12.0] - 2026-12-07
 
 ### Added
