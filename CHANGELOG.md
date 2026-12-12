@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-13
+
+### Fixed
+
+- `php artisan migrate` no longer stops with “no such table: warp_markup_shapes” when one of your own data migrations deletes a model that uses `HasMarkup`. The Warp Markup tables are created after your app's migrations, so while they don't exist yet there are no shapes or history rows to remove, and deleting skips them. Outside migrations nothing changes.
+- PHP 8.5: the drawing's list of marks and the inspection export no longer raise the deprecation “Using null as an array offset” for a mark without an author or a check item without a result.
+
 ## [1.12.1] - 2026-12-11
 
 ### Fixed
