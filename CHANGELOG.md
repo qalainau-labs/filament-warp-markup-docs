@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.12.3] - 2026-12-13
+
+### Fixed
+
+- In the markups list (`markupList()`), each row's checkbox now sits inside the row, on the same line as the markup's name, and the whole row is highlighted when it is selected. The “Delete N selected” button only appears once you select a markup, instead of showing “Delete 0 selected” that could not be pressed.
+
 ## [1.12.2] - 2026-12-13
 
 ### Fixed
