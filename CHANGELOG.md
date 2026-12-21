@@ -4,6 +4,13 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.12.4] - 2026-12-21
+
+### Fixed
+
+- Moving or resizing a mark no longer stops the drawing with “"undefined" is not valid JSON” when someone else deleted that mark while you were dragging it. The other marks you were moving keep their new place, and the deleted mark does not come back.
+- PDF drawings open again in browsers that do not have the newest JavaScript features yet (for example Firefox 136 or an older Safari). The drawing stayed blank and the console showed an error from `getOptionalContentConfig`. The bundled pdf.js is now the build for older browsers.
+
 ## [1.12.3] - 2026-12-13
 
 ### Fixed
