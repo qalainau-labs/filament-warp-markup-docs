@@ -701,7 +701,7 @@ The choice stays until you change it, so you can drop ten `E` pins in a row. To 
 
 The finding keeps its number: the list and the details show `#12` with the symbol next to the title, and the CSV gets a *Symbol* column (only when a finding has one). Search finds findings by their symbol too.
 
-**Editing the list.** *Edit pin list* (next to the menu) opens a form where you add, rename, reorder and remove rows. Each row has a symbol (1–4 characters, shown inside the pin) and a name. Saving updates the menu at once, without a reload. Pins already on the drawing keep the symbol they were given, so removing or renaming a row never changes old drawings.
+**Editing the list.** *Edit pin list* (next to the menu) opens a form where you add, rename, reorder and remove rows. Each row has a symbol (1–4 characters, shown inside the pin) and a name. Saving updates the menu at once, without a reload. Pins already on the drawing keep the symbol they were given, so removing or renaming a row never changes old drawings. What a colleague added while the form was open stays; if you both changed the same row, nothing is saved and a message says so.
 
 | | |
 | --- | --- |
@@ -1047,6 +1047,8 @@ Schedule::command('warp-markup:digest')->weekdays()->at('07:30');
 ```
 
 `php artisan warp-markup:digest --dry-run` lists who would get a digest and how many findings, without sending. The command runs outside any panel, so it does not use the workspace's settings — set the assignee, due date and statuses here. `modifyQueryUsing(fn (Builder $query) => ...)` narrows the findings (one tenant, active projects). The assignee model must be notifiable.
+
+If one person's notification cannot be sent, the error is reported to your error log and the others still get theirs.
 
 ## The form field
 
@@ -1412,6 +1414,7 @@ Another team's IDs are **not an error**. Every drawing, revision, page and findi
 ## Working together
 
 - Drawing is saved per shape: two people can mark up the same page at once without overwriting each other.
+- A save writes only what you changed. Recoloring a shape from a tab that was behind keeps the place a colleague moved it to, and the windows for a finding or a drawing and the page’s name and scale keep the fields you left alone. If you both changed the same thing, yours is not saved and a message says so. For shapes, the earlier states are kept in your app’s cache for 7 days.
 - The workspace checks for other people's changes every 20 seconds (`->poll(10)`, or `->poll(0)` to turn it off): new findings, status changes, comments, markups and new revisions appear without reloading. Unsaved changes are never thrown away.
 - If a drawing, page or finding was deleted by someone else, the workspace says so and shows what is left.
 

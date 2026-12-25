@@ -2,7 +2,19 @@
 
 All notable changes to `qalainau/filament-warp-markup` are documented here.
 
-## [Unreleased]
+## [1.13.0] - 2026-12-25
+
+Run `php artisan filament:assets` after this update.
+
+### Changed
+
+- Saving **Edit** on a finding or a drawing writes only the fields you changed, and **Edit pin list** writes only the rows you added, changed or removed, so a row a colleague added stays. Before, every field was written back, which undid what a colleague had changed after you opened the window. If you both changed the same field, nothing is saved, a message names the field and your input stays in the window; close it and open it again.
+- A shape saved from a tab that was behind keeps what you did not change: recoloring a shape no longer moves it back after a colleague moved it. If you both changed the same thing about one shape (both moved it), yours is not saved, the page shows theirs and says so. Before, the later save won. The earlier states are kept in your app’s cache for 7 days; if the cache was cleared, the later save wins as before.
+- Renaming a page or setting its scale writes only what you changed, so renaming from an old tab no longer removes the scale a colleague set. If you both changed the same one, nothing is saved and a message says so. If your own JavaScript calls `warpMarkupUpdateSheet` without the new fifth argument, a call that changes the name with a `null` scale now keeps the scale; call it with the current name to remove the scale.
+
+### Fixed
+
+- `warp-markup:digest` no longer stops at the first person whose notification cannot be sent. The others still get theirs, and the error is reported to your error log.
 
 ## [1.12.4] - 2026-12-21
 
