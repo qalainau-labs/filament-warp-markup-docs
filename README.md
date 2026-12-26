@@ -1129,6 +1129,8 @@ MarkupField::make('photo_marks')->imageFrom('photos')->tools(['arrow', 'ellipse'
 - When a photo is uploaded, replaced or removed, the field follows. Marks that were already drawn stay where they were on the picture (the coordinates are pixels of the image).
 - The upload field can be anywhere in the same form — in another section or tab too.
 - The photo is read from the upload field's disk; with `visibility('private')` a temporary URL is used. A file that the browser cannot show as an image (a PDF) gives no picture.
+- On a form with a record, the field draws only on a photo the record has in that upload field, or on one directly in the upload field's `directory()` that has a generated name, because the value of a field can be changed in the browser. **Inside a repeater or builder, only the second one counts**: a row saved to a JSON column can hold values that no field has checked. Allow other photos with `allowImagePathsUsing()`, for example rows with photos your import stored: `->allowImagePathsUsing(fn (string $path, ?Model $record): bool => ImportedPhoto::query()->whereBelongsTo($record)->where('path', $path)->exists())`. Return `true` only for a photo this person may see. If the upload field has `preventFilePathTampering()`, that field alone decides.
+- Outside of rows, do not give the upload field the same name as a text field that takes its place under a condition, and do not let a `KeyValue` or a text field write into its column: what someone types there then counts as the record's photo.
 - `imageFrom()` wins over `image()`. To show the marks later, give `MarkupEntry` the same picture: `MarkupEntry::make('photo_marks')->image(fn ($record) => Storage::url($record->photos[0]))`.
 
 ### Offline, with Warp Offline

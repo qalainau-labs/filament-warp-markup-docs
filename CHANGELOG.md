@@ -2,6 +2,32 @@
 
 All notable changes to `qalainau/filament-warp-markup` are documented here.
 
+## [Unreleased]
+
+## [1.14.0] - 2026-12-26
+
+Run `php artisan filament:assets` after this update.
+
+### Security
+
+- A signed-in user could get the address of another file on the same storage disk through a markup field with `imageFrom()`. On a form with a record, the field now draws only on the photo the record has, or a photo directly in the upload field's own `directory()` that has a generated name. If the upload field has `preventFilePathTampering()`, that field alone decides, also for photos in its folder. On a form without a record, it follows the upload field: add `preventFilePathTampering()` to that `FileUpload` to refuse other paths there as well.
+- Text that starts with a full-width `＝`, `＋`, `－` or `＠`, or with one of these signs after spaces, is now also written as text in the CSV exports of findings and quantities, so a spreadsheet does not run it as a formula.
+- Photos sent with a comment, also from a shared link, can no longer be SVG files.
+- Cloud shapes and dashed frames far larger than the page no longer slow down the drawing or its export.
+- On a form with a record, a markup field with `imageFrom()` draws on a photo in a row of a repeater or builder only when it lies directly in the upload field's `directory()` and has a generated name, or when your app allows it.
+- The pin list window reads what it kept in the browser only in its own format.
+- The **Edit** window of a finding no longer sends the stored form of encrypted attributes to the browser.
+
+### Changed
+
+- An **Edit pin list** window, or an **Edit** window of a finding, that was open during the update does not save. It says so and keeps the input; close the window and open it again.
+- **If rows of a repeater or builder hold photos from another folder, or with names of your own, `imageFrom()` no longer draws on them until you allow them** with `allowImagePathsUsing()`. The marks are kept. The README shows an example in “Drawing on a photo of the same form”.
+- If your own code gives the rows of a repeater or builder keys of its own, use letters, digits, spaces, `-`, `_` and `/` in them. With other keys, saving stops with a validation message; nothing is lost. Keys that Filament makes are not affected.
+
+### Added
+
+- `allowImagePathsUsing(fn (string $path, ?Model $record): bool => …)` on `MarkupField` accepts a photo of `imageFrom()` that your own code put there.
+
 ## [1.13.0] - 2026-12-25
 
 Run `php artisan filament:assets` after this update.
