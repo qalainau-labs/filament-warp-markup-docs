@@ -4,6 +4,15 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-27
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Text written and photos attached while a comment was being sent were removed when the answer arrived, also on another finding opened in the meantime. They now stay for the next comment.
+- On the shared page, text typed and photos chosen while a comment was being sent were lost when the page reloaded. The page now takes no input until the answer is there.
+
 ## [1.14.0] - 2026-12-26
 
 Run `php artisan filament:assets` after this update.
