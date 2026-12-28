@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-12-28
+
+### Fixed
+
+- On a storage disk with `'throw' => false` (Laravel's default), a signature or a comment photo that could not be saved was still recorded, so it appeared as saved with no image. It now ends in an error and nothing is recorded.
+
 ## [1.14.1] - 2026-12-27
 
 Run `php artisan filament:assets` after this update.
