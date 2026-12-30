@@ -4,6 +4,26 @@ All notable changes to `qalainau/filament-warp-markup` are documented here.
 
 ## [Unreleased]
 
+## [1.14.3] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- Recording a checklist result no longer overwrites a colleague's note, and the other way round. If somebody else changed the same field first, you are told, and the note you typed stays in the box.
+- **Undo** and **Redo** on a drawing no longer put a shape back over a colleague's change. Their change stays, with a message, and your other shapes are still undone.
+- Deleting a shape, or undoing one you just drew, no longer removes it when a colleague changed it in the meantime. The shape stays with their change, with a message.
+- A shape you moved while the change before it was being saved could overwrite a colleague's change to that shape. You now see theirs, with a message.
+- Saving marks on a photo no longer removes marks a colleague added after you opened it. Theirs are shown with yours, and saving again keeps both.
+- On a page with a black box (`redact`), no shape could be selected, moved or deleted, not even after reloading. The black box and the other shapes can now be selected again.
+- Black boxes (`redact`) are now also drawn on the pictures of the drawing next to each finding on the shared page.
+- Black boxes are now also drawn on the picture of the title block that is sent when AI reads the sheet name.
+- A black box can no longer be made into a finding. One that already is a finding now stays on the drawing, in exports and in reports when the finding is deleted or not visible to the user.
+- Black boxes now move to a new revision with the default choice too, which is now called **Findings that are not fixed yet, and black boxes**. They stay behind only with **Nothing (start clean)**. Check drawings with black boxes that got a new revision earlier.
+- Pressing **Start** twice no longer creates two checklists.
+- Messages are no longer hidden behind the side panel on phones.
+- Messages are no longer hidden behind the photo editor.
+
 ## [1.14.2] - 2026-12-28
 
 ### Fixed

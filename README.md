@@ -392,11 +392,11 @@ The first time a PDF is opened, the browser counts its pages and their sizes and
 
 | Option | Moves to the new revision |
 | --- | --- |
-| Findings that are not fixed yet *(default)* | Pins of findings whose status is not resolved, with the same numbers |
-| All findings and markups | Every pin, cloud, arrow and note |
+| Findings that are not fixed yet, and black boxes *(default)* | Pins of findings whose status is not resolved, with the same numbers, and every black box (`redact`) |
+| All findings and markups | Every pin, cloud, arrow, note and black box |
 | Nothing | — |
 
-Shapes go to the page with the same number and are scaled when the page size changed. Areas and links describe the drawing rather than one revision, so they move with the open findings too. Findings keep their history (“carried over to revision B”), and the old revision still shows them where they were. **Remove the latest revision** undoes a mistaken upload. Anyone can still open older revisions from the revision menu; people who have one open see a “revision C was uploaded — open it” banner.
+Shapes go to the page with the same number and are scaled when the page size changed. Areas and links describe the drawing rather than one revision, so they move with the open findings too. If the content of the page moved, check that the black boxes still cover what they should. Findings keep their history (“carried over to revision B”), and the old revision still shows them where they were. **Remove the latest revision** undoes a mistaken upload. Anyone can still open older revisions from the revision menu; people who have one open see a “revision C was uploaded — open it” banner.
 
 Because a new revision usually takes over only the open findings, the fixed ones stay pinned on the older revision. So a list of all findings of a record can show more than the **Findings** tab of the current revision. The tab explains the difference: above the list it says how many findings of this drawing are only on another revision and which ("Not in this list: 2 findings that are only on Rev. A"). Only findings the user can see are counted. From PHP, `$this->getWarpMarkup()->findingsOnOtherRevisions($revision)` on the page (the `Markup` configured in `markup()`) returns the same, for example `['count' => 2, 'revisions' => ['Rev. A']]`.
 
