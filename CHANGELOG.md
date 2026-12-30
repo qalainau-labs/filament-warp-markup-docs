@@ -2,7 +2,11 @@
 
 All notable changes to `qalainau/filament-warp-markup` are documented here.
 
-## [Unreleased]
+## [1.14.4] - 2026-12-30
+
+### Fixed
+
+- When a new PDF revision was added before anyone had opened the one before it, nothing was brought over: redactions, areas and open findings were missing on the new revision. They are now brought over from the last revision that was opened, following the choice made for each revision in between. A revision that was already opened before this update is not changed: if you added revisions this way, compare the current one with the earlier one and add what is missing.
 
 ## [1.14.3] - 2026-12-29
 
